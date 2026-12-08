@@ -13,6 +13,7 @@ class PlanetBase {
     val obstacles = builder.obstacles
     val interactives = builder.interactives
     val airlock: Airlock
+    val tank: TankRoom
     val console: InteractiveObject
     val cabinet: InteractiveObject
     private val clues: ClueWall
@@ -30,6 +31,7 @@ class PlanetBase {
         builder.addBox(0f, 2f, 8f, 16f, 4f, 0.4f, wall, true)
         builder.addBox(-8f, 2f, 0f, 0.4f, 4f, 16f, wall, true)
         airlock = Airlock(builder)
+        tank = TankRoom(builder)
         console = builder.addObject(0f, 0.65f, -3f, 2.4f, 1.3f, 0.8f,
             Color(0.12f, 0.42f, 0.55f, 1f),
             "Console", "L'ecran est noir : la base n'a plus de courant.")
@@ -65,6 +67,7 @@ class PlanetBase {
     fun render(batch: ModelBatch, environment: Environment, camera: Camera) {
         batch.begin(camera)
         for (instance in builder.instances) batch.render(instance, environment)
+        for (instance in tank.digitInstances) batch.render(instance, environment)
         if (powered) {
             for (instance in clues.digitInstances) batch.render(instance, environment)
         }
@@ -74,6 +77,7 @@ class PlanetBase {
     fun dispose() {
         builder.dispose()
         clues.dispose()
+        tank.dispose()
     }
 
     private companion object {

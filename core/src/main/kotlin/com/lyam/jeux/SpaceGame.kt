@@ -16,6 +16,7 @@ import com.lyam.jeux.player.InteractionSystem
 import com.lyam.jeux.puzzles.AirlockCode
 import com.lyam.jeux.puzzles.KeypadPuzzle
 import com.lyam.jeux.puzzles.PowerPuzzle
+import com.lyam.jeux.puzzles.TankPuzzle
 import com.lyam.jeux.ui.GameHud
 import com.lyam.jeux.ui.PanelKit
 import com.lyam.jeux.world.PlanetBase
@@ -31,6 +32,7 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var kit: PanelKit
     private lateinit var power: PowerPuzzle
     private lateinit var keypad: KeypadPuzzle
+    private lateinit var tankPuzzle: TankPuzzle
 
     override fun create() {
         batch = ModelBatch()
@@ -47,7 +49,9 @@ class SpaceGame : ApplicationAdapter() {
         kit = PanelKit()
         power = PowerPuzzle(hud.stage, kit) { onPowerRestored() }
         keypad = KeypadPuzzle(hud.stage, kit, AirlockCode.digits) { onAirlockCodeOk() }
+        tankPuzzle = TankPuzzle(hud.stage, kit) { onTankFilled() }
         base.cabinet.onUse = { power.open() }
+        base.tank.panel.onUse = { tankPuzzle.open() }
         base.airlock.door.onUse = { onDoorUsed() }
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
@@ -72,12 +76,20 @@ class SpaceGame : ApplicationAdapter() {
 
     private fun onAirlockCodeOk() {
         base.airlock.open()
+        base.tank.unlock()
         hud.showMessage("Code accepte. Le sas s'ouvre !")
+    }
+
+    private fun onTankFilled() {
+        base.tank.setFilled()
+        base.tank.panel.onUse = null
+        base.tank.panel.message = "Le reservoir est plein. La jauge est verte."
+        hud.showMessage("Reservoir plein ! Direction la constellation.")
     }
 
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
-        val busy = power.isOpen || keypad.isOpen
+        val busy = power.isOpen || keypad.isOpen || tankPuzzle.isOpen
         val moveX = if (busy) 0f else hud.moveX
         val moveY = if (busy) 0f else hud.moveY
         player.update(delta, moveX, moveY)
