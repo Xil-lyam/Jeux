@@ -13,6 +13,8 @@ import com.badlogic.gdx.math.Vector3
 import com.lyam.jeux.player.AstronautHands
 import com.lyam.jeux.player.FirstPersonPlayer
 import com.lyam.jeux.player.InteractionSystem
+import com.lyam.jeux.puzzles.AirlockCode
+import com.lyam.jeux.puzzles.KeypadPuzzle
 import com.lyam.jeux.puzzles.PowerPuzzle
 import com.lyam.jeux.ui.GameHud
 import com.lyam.jeux.ui.PanelKit
@@ -28,6 +30,7 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var interaction: InteractionSystem
     private lateinit var kit: PanelKit
     private lateinit var power: PowerPuzzle
+    private lateinit var keypad: KeypadPuzzle
 
     override fun create() {
         batch = ModelBatch()
@@ -43,7 +46,9 @@ class SpaceGame : ApplicationAdapter() {
         interaction = InteractionSystem(base.interactives)
         kit = PanelKit()
         power = PowerPuzzle(hud.stage, kit) { onPowerRestored() }
+        keypad = KeypadPuzzle(hud.stage, kit, AirlockCode.digits) { onAirlockCodeOk() }
         base.cabinet.onUse = { power.open() }
+        base.airlock.door.onUse = { onDoorUsed() }
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
     }
@@ -54,19 +59,29 @@ class SpaceGame : ApplicationAdapter() {
 
     private fun onPowerRestored() {
         base.setPower(true)
-        base.console.message = "La console s'allume. Courant retabli ! Prochaine etape : le sas."
+        base.console.message = "La console s'allume. Courant retabli ! Reste a ouvrir le sas."
         base.cabinet.onUse = null
         base.cabinet.message = "Les cables sont branches : le courant circule."
         setAmbient(0.48f)
-        hud.showMessage("Courant retabli !")
+        hud.showMessage("Courant retabli ! Des ecrans s'allument au fond.")
+    }
+
+    private fun onDoorUsed() {
+        if (base.powered) keypad.open() else hud.showMessage("Le sas est hors tension.")
+    }
+
+    private fun onAirlockCodeOk() {
+        base.airlock.open()
+        hud.showMessage("Code accepte. Le sas s'ouvre !")
     }
 
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
-        val busy = power.isOpen
+        val busy = power.isOpen || keypad.isOpen
         val moveX = if (busy) 0f else hud.moveX
         val moveY = if (busy) 0f else hud.moveY
         player.update(delta, moveX, moveY)
+        base.update(delta)
         interaction.update(player.camera)
 
         val target = if (busy) null else interaction.target
