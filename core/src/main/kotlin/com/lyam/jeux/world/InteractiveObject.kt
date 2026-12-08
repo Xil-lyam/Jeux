@@ -9,8 +9,11 @@ class InteractiveObject(
     val instance: ModelInstance,
     val bounds: BoundingBox,
     val label: String,
-    val message: String
+    var message: String
 ) {
+    /** Action au moment d'Agir. Si elle est nulle, on affiche simplement le message. */
+    var onUse: (() -> Unit)? = null
+
     private val material = instance.materials.get(0)
     private var lit = false
 

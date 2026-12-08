@@ -13,7 +13,9 @@ import com.badlogic.gdx.math.Vector3
 import com.lyam.jeux.player.AstronautHands
 import com.lyam.jeux.player.FirstPersonPlayer
 import com.lyam.jeux.player.InteractionSystem
+import com.lyam.jeux.puzzles.PowerPuzzle
 import com.lyam.jeux.ui.GameHud
+import com.lyam.jeux.ui.PanelKit
 import com.lyam.jeux.world.PlanetBase
 
 class SpaceGame : ApplicationAdapter() {
@@ -24,11 +26,13 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var hands: AstronautHands
     private lateinit var hud: GameHud
     private lateinit var interaction: InteractionSystem
+    private lateinit var kit: PanelKit
+    private lateinit var power: PowerPuzzle
 
     override fun create() {
         batch = ModelBatch()
         environment = Environment()
-        environment.set(ColorAttribute.createAmbientLight(0.48f, 0.48f, 0.55f, 1f))
+        setAmbient(0.26f)
         environment.add(DirectionalLight().set(
             Color(0.75f, 0.85f, 1f, 1f), Vector3(-1f, -0.8f, -0.5f)
         ))
@@ -37,28 +41,51 @@ class SpaceGame : ApplicationAdapter() {
         hands = AstronautHands()
         hud = GameHud()
         interaction = InteractionSystem(base.interactives)
+        kit = PanelKit()
+        power = PowerPuzzle(hud.stage, kit) { onPowerRestored() }
+        base.cabinet.onUse = { power.open() }
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
     }
 
+    private fun setAmbient(level: Float) {
+        environment.set(ColorAttribute.createAmbientLight(level, level, level * 1.15f, 1f))
+    }
+
+    private fun onPowerRestored() {
+        base.setPower(true)
+        base.console.message = "La console s'allume. Courant retabli ! Prochaine etape : le sas."
+        base.cabinet.onUse = null
+        base.cabinet.message = "Les cables sont branches : le courant circule."
+        setAmbient(0.48f)
+        hud.showMessage("Courant retabli !")
+    }
+
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
-        player.update(delta, hud.moveX, hud.moveY)
+        val busy = power.isOpen
+        val moveX = if (busy) 0f else hud.moveX
+        val moveY = if (busy) 0f else hud.moveY
+        player.update(delta, moveX, moveY)
         interaction.update(player.camera)
 
-        val target = interaction.target
+        val target = if (busy) null else interaction.target
         hud.setAiming(target != null)
         hud.setPrompt(if (target != null) "Agir : " + target.label else "")
-        if (hud.consumeAct()) {
-            hands.reach(if (target != null) interaction.hitPoint else null)
-            if (target != null) hud.showMessage(target.message)
+        val act = hud.consumeAct()
+        if (act && target != null) {
+            hands.reach(interaction.hitPoint)
+            val use = target.onUse
+            if (use != null) use() else hud.showMessage(target.message)
+        } else if (act && !busy) {
+            hands.reach(null)
         }
 
         Gdx.gl.glEnable(GL20.GL_DEPTH_TEST)
         Gdx.gl.glClearColor(0.015f, 0.025f, 0.055f, 1f)
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         base.render(batch, environment, player.camera)
-        val moving = hud.moveX * hud.moveX + hud.moveY * hud.moveY > 0.01f
+        val moving = moveX * moveX + moveY * moveY > 0.01f
         hands.render(batch, player.camera, environment, player.walkPhase, moving, delta)
         hud.render(delta)
     }
@@ -73,5 +100,6 @@ class SpaceGame : ApplicationAdapter() {
         base.dispose()
         hands.dispose()
         hud.dispose()
+        kit.dispose()
     }
 }
