@@ -20,7 +20,7 @@ class PlanetBase {
     private val instances = mutableListOf<ModelInstance>()
     val obstacles = mutableListOf<RectObstacle>()
     val interactives = mutableListOf<InteractiveObject>()
-    private val attributes = VertexAttributes.Usage.Position or VertexAttributes.Usage.Normal
+    private val attributes = (VertexAttributes.Usage.Position or VertexAttributes.Usage.Normal).toLong()
 
     init {
         val wall = Color(0.18f, 0.28f, 0.39f, 1f)

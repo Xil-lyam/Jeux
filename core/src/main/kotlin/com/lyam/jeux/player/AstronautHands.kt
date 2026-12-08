@@ -18,7 +18,7 @@ import kotlin.math.sin
 
 /** Deux mains gantées dessinées après un vidage du depth buffer. */
 class AstronautHands {
-    private val attributes = VertexAttributes.Usage.Position or VertexAttributes.Usage.Normal
+    private val attributes = (VertexAttributes.Usage.Position or VertexAttributes.Usage.Normal).toLong()
     private val armModel = ModelBuilder().createBox(
         0.19f, 0.19f, 0.55f,
         Material(ColorAttribute.createDiffuse(Color(0.16f, 0.22f, 0.34f, 1f))),

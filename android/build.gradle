@@ -31,7 +31,7 @@ android {
 tasks.register('copyAndroidNatives') {
     doLast {
         configurations.natives.files.each { nativeJar ->
-            def abi = nativeJar.name.substringAfter('-natives-').replace('.jar', '')
+            def abi = nativeJar.name.split('-natives-')[1].replace('.jar', '')
             def outputDir = file("libs/${abi}")
             outputDir.mkdirs()
             copy {

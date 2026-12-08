@@ -30,7 +30,7 @@ class SpaceGame : ApplicationAdapter() {
         environment = Environment()
         environment.set(ColorAttribute.createAmbientLight(0.48f, 0.48f, 0.55f, 1f))
         environment.add(DirectionalLight().set(
-            Color(0.75f, 0.85f, 1f), Vector3(-1f, -0.8f, -0.5f)
+            Color(0.75f, 0.85f, 1f, 1f), Vector3(-1f, -0.8f, -0.5f)
         ))
         base = PlanetBase()
         player = FirstPersonPlayer(base.obstacles)
