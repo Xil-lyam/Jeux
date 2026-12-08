@@ -42,6 +42,7 @@ class SpaceGame : ApplicationAdapter() {
         batch = ModelBatch()
         environment = Environment()
         setAmbient(0.34f)
+        environment.set(ColorAttribute.createFog(0.02f, 0.04f, 0.07f, 1f))
         environment.add(DirectionalLight().set(
             Color(0.85f, 0.92f, 1f, 1f), Vector3(-1f, -0.8f, -0.5f)
         ))

@@ -77,6 +77,42 @@ class Skins {
         }
     }
 
+
+    /** Grain de matière : chaque pixel varie un peu en luminosité, comme du métal ou de la peinture réels. */
+    private fun grain(p: Pixmap, strength: Float, seed: Int) {
+        val r = Random(seed)
+        for (y in 0 until p.height) {
+            for (x in 0 until p.width) {
+                val c = p.getPixel(x, y)
+                val n = 1f + (r.nextFloat() - 0.5f) * strength
+                val rr = (((c ushr 24) and 0xFF) * n).toInt().coerceIn(0, 255)
+                val gg = (((c ushr 16) and 0xFF) * n).toInt().coerceIn(0, 255)
+                val bb = (((c ushr 8) and 0xFF) * n).toInt().coerceIn(0, 255)
+                p.drawPixel(x, y, (rr shl 24) or (gg shl 16) or (bb shl 8) or (c and 0xFF))
+            }
+        }
+    }
+
+    /** Traînées de saleté et rayures : fines lignes sombres semi-transparentes. */
+    private fun streaks(p: Pixmap, count: Int, seed: Int, vertical: Boolean) {
+        val r = Random(seed)
+        for (i in 0 until count) {
+            val x = r.nextInt(p.width)
+            val y = r.nextInt(p.height)
+            val len = 20 + r.nextInt(90)
+            p.col(0f, 0f, 0f, 0.05f + r.nextFloat() * 0.10f)
+            if (vertical) p.drawLine(x, y, x, y + len) else p.drawLine(x, y, x + len, y)
+        }
+    }
+
+    /** Ombre douce vers le bas (la saleté s'accumule près du sol). */
+    private fun shade(p: Pixmap, fromY: Int, toY: Int, maxAlpha: Float) {
+        for (y in fromY until toY) {
+            p.col(0f, 0f, 0f, maxAlpha * (y - fromY) / (toY - fromY).toFloat())
+            p.drawLine(0, y, p.width - 1, y)
+        }
+    }
+
     /** Mur : panneaux blancs à coins coupés, néon cyan, rivets, bande jaune et noire en bas (2 m x 4 m). */
     private fun paintWall(): Surface {
         val d = pix(256, 512)
@@ -111,6 +147,10 @@ class Skins {
         d.col(0.45f, 0.48f, 0.54f)
         d.fillRectangle(0, 29, 2, 437)
         d.fillRectangle(254, 29, 2, 437)
+        shade(d, 380, 466, 0.35f)
+        streaks(d, 60, 11, true)
+        streaks(d, 25, 12, false)
+        grain(d, 0.12f, 1)
         return Surface(tex(d), tex(e), 2f, 4f)
     }
 
@@ -132,6 +172,9 @@ class Skins {
             d.col(0.22f, 0.24f, 0.46f); octagon(d, n[0], n[1], 22)
             d.col(0.30f, 0.32f, 0.58f); octagon(d, n[0], n[1], 13)
         }
+        streaks(d, 40, 21, false)
+        streaks(d, 40, 22, true)
+        grain(d, 0.16f, 2)
         return Surface(tex(d), null, 2f, 2f)
     }
 
@@ -148,6 +191,8 @@ class Skins {
         d.col(0.85f, 0.98f, 1f); d.fillRectangle(60, 100, 136, 56)
         e.col(0.08f, 0.22f, 0.26f); e.fillRectangle(52, 92, 152, 72)
         e.col(0.55f, 0.95f, 1f); e.fillRectangle(60, 100, 136, 56)
+        streaks(d, 30, 31, true)
+        grain(d, 0.10f, 3)
         return Surface(tex(d), tex(e), 2f, 2f)
     }
 
@@ -172,6 +217,9 @@ class Skins {
         e.col(0.30f, 0.85f, 1f)
         e.fillRectangle(40, 100, 176, 10)
         e.fillRectangle(40, 146, 176, 10)
+        streaks(d, 30, 41, true)
+        streaks(d, 30, 42, false)
+        grain(d, 0.18f, 4)
         return Surface(tex(d), tex(e), 1f, 1f)
     }
 
@@ -200,6 +248,8 @@ class Skins {
             d.col(0.35f, 0.9f, 1f); d.fillRectangle(40 + i * 15, 232 - h, 9, h)
             e.col(0.25f, 0.8f, 0.95f); e.fillRectangle(40 + i * 15, 232 - h, 9, h)
         }
+        streaks(d, 30, 51, true)
+        grain(d, 0.14f, 5)
         return Surface(tex(d), tex(e), 1f, 1f)
     }
 

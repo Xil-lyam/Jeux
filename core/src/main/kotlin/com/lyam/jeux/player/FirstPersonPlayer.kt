@@ -45,7 +45,7 @@ class FirstPersonPlayer(private val obstacles: List<RectObstacle>) {
 
     init {
         camera.near = 0.1f
-        camera.far = 100f
+        camera.far = 40f
         updateCamera()
     }
 
