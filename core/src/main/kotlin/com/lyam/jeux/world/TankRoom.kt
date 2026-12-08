@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g3d.attributes.ColorAttribute
 import com.lyam.jeux.puzzles.TankCode
 
 /** Dans la chambre du sas : trois cadrans, une affiche de procédure et le panneau des vannes. */
-class TankRoom(private val b: WorldBuilder) {
+class TankRoom(private val b: WorldBuilder, skins: Skins) {
     val panel: InteractiveObject
     val digitInstances = mutableListOf<ModelInstance>()
     private val segments = mutableListOf<SevenSegment>()
@@ -29,8 +29,8 @@ class TankRoom(private val b: WorldBuilder) {
             "Affiche : Procedure reservoir",
             "PROCEDURE RESERVOIR : ouvrir les vannes de la pression la plus faible a la plus forte.",
             false))
-        panel = b.addObject(10.88f, 1.3f, 3f, 0.2f, 1.2f, 1.6f, Color(0.30f, 0.34f, 0.40f, 1f),
-            "Vannes du reservoir", "Trois vannes commandent le reservoir.", false)
+        panel = b.addObject(10.88f, 1.3f, 3f, 0.2f, 1.2f, 1.6f, Color(0.9f, 0.95f, 1f, 1f),
+            "Vannes du reservoir", "Trois vannes commandent le reservoir.", false, skins.tech)
         mine.add(panel)
         for (i in 0 until 3) {
             b.addBox(10.72f, 1.3f, 2.4f + 0.6f * i, 0.08f, 0.2f, 0.2f, TankCode.colors[i], false)

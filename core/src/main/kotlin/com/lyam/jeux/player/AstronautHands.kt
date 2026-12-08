@@ -21,12 +21,12 @@ class AstronautHands {
     private val attributes = (VertexAttributes.Usage.Position or VertexAttributes.Usage.Normal).toLong()
     private val armModel = ModelBuilder().createBox(
         0.19f, 0.19f, 0.55f,
-        Material(ColorAttribute.createDiffuse(Color(0.16f, 0.22f, 0.34f, 1f))),
+        Material(ColorAttribute.createDiffuse(Color(0.90f, 0.92f, 0.96f, 1f))),
         attributes
     )
     private val gloveModel = ModelBuilder().createBox(
         0.23f, 0.19f, 0.25f,
-        Material(ColorAttribute.createDiffuse(Color(0.88f, 0.92f, 0.96f, 1f))),
+        Material(ColorAttribute.createDiffuse(Color(0.13f, 0.14f, 0.18f, 1f))),
         attributes
     )
     private val leftArm = ModelInstance(armModel)

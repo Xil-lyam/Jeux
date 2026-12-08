@@ -76,7 +76,7 @@ class GameFlow(
         base.console.message = "La console s'allume. Courant retabli ! Reste a ouvrir le sas."
         base.cabinet.onUse = null
         base.cabinet.message = "Les cables sont branches : le courant circule."
-        setAmbient(0.48f)
+        setAmbient(0.60f)
         hud.showMessage("Courant retabli ! Des ecrans s'allument au fond.")
     }
 

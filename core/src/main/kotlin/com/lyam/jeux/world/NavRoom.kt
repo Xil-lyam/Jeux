@@ -9,7 +9,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** Carte du ciel sur le mur sud (indice) et console de navigation sur le mur ouest. */
-class NavRoom(private val b: WorldBuilder) {
+class NavRoom(private val b: WorldBuilder, skins: Skins) {
     val terminal: InteractiveObject
     private val screen: ModelInstance
 
@@ -28,8 +28,9 @@ class NavRoom(private val b: WorldBuilder) {
                 star.materials.get(0).set(ColorAttribute.createEmissive(StarCode.colors[ring]))
             }
         }
-        terminal = b.addObject(-7.5f, 0.6f, 0f, 0.5f, 1.2f, 1.6f, Color(0.28f, 0.32f, 0.39f, 1f),
-            "Console de navigation", "Trois anneaux d'etoiles sont desalignes. Retrouve la constellation.", false)
+        terminal = b.addObject(-7.5f, 0.6f, 0f, 0.5f, 1.2f, 1.6f, Color(0.9f, 0.95f, 1f, 1f),
+            "Console de navigation", "Trois anneaux d'etoiles sont desalignes. Retrouve la constellation.", false,
+            skins.tech)
         screen = b.addBox(-7.24f, 0.95f, 0f, 0.04f, 0.5f, 1.2f, Color(0.02f, 0.03f, 0.05f, 1f), false)
     }
 

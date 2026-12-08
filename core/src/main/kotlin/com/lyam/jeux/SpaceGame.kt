@@ -41,9 +41,12 @@ class SpaceGame : ApplicationAdapter() {
     override fun create() {
         batch = ModelBatch()
         environment = Environment()
-        setAmbient(0.26f)
+        setAmbient(0.34f)
         environment.add(DirectionalLight().set(
-            Color(0.75f, 0.85f, 1f, 1f), Vector3(-1f, -0.8f, -0.5f)
+            Color(0.85f, 0.92f, 1f, 1f), Vector3(-1f, -0.8f, -0.5f)
+        ))
+        environment.add(DirectionalLight().set(
+            Color(0.30f, 0.42f, 0.52f, 1f), Vector3(1f, -0.3f, 0.6f)
         ))
         base = PlanetBase()
         player = FirstPersonPlayer(base.obstacles)
