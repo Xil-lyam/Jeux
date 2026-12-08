@@ -13,13 +13,10 @@ import com.badlogic.gdx.math.Vector3
 import com.lyam.jeux.player.AstronautHands
 import com.lyam.jeux.player.FirstPersonPlayer
 import com.lyam.jeux.player.InteractionSystem
-import com.lyam.jeux.puzzles.AirlockCode
-import com.lyam.jeux.puzzles.KeypadPuzzle
-import com.lyam.jeux.puzzles.NavPuzzle
-import com.lyam.jeux.puzzles.PowerPuzzle
-import com.lyam.jeux.puzzles.TankPuzzle
+import com.lyam.jeux.ui.EndScreen
 import com.lyam.jeux.ui.GameHud
 import com.lyam.jeux.ui.PanelKit
+import com.lyam.jeux.world.LaunchScene
 import com.lyam.jeux.world.PlanetBase
 
 class SpaceGame : ApplicationAdapter() {
@@ -31,10 +28,10 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var hud: GameHud
     private lateinit var interaction: InteractionSystem
     private lateinit var kit: PanelKit
-    private lateinit var power: PowerPuzzle
-    private lateinit var keypad: KeypadPuzzle
-    private lateinit var tankPuzzle: TankPuzzle
-    private lateinit var navPuzzle: NavPuzzle
+    private lateinit var flow: GameFlow
+    private lateinit var ending: EndScreen
+    private var launch: LaunchScene? = null
+    private var ended = false
 
     override fun create() {
         batch = ModelBatch()
@@ -49,14 +46,8 @@ class SpaceGame : ApplicationAdapter() {
         hud = GameHud()
         interaction = InteractionSystem(base.interactives)
         kit = PanelKit()
-        power = PowerPuzzle(hud.stage, kit) { onPowerRestored() }
-        keypad = KeypadPuzzle(hud.stage, kit, AirlockCode.digits) { onAirlockCodeOk() }
-        tankPuzzle = TankPuzzle(hud.stage, kit) { onTankFilled() }
-        base.cabinet.onUse = { power.open() }
-        base.tank.panel.onUse = { tankPuzzle.open() }
-        navPuzzle = NavPuzzle(hud.stage, kit) { onNavSolved() }
-        base.nav.terminal.onUse = { onNavUsed() }
-        base.airlock.door.onUse = { onDoorUsed() }
+        ending = EndScreen(kit)
+        flow = GameFlow(base, hud, kit, { level -> setAmbient(level) }, { startLaunch() })
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
     }
@@ -65,47 +56,20 @@ class SpaceGame : ApplicationAdapter() {
         environment.set(ColorAttribute.createAmbientLight(level, level, level * 1.15f, 1f))
     }
 
-    private fun onPowerRestored() {
-        base.setPower(true)
-        base.console.message = "La console s'allume. Courant retabli ! Reste a ouvrir le sas."
-        base.cabinet.onUse = null
-        base.cabinet.message = "Les cables sont branches : le courant circule."
-        setAmbient(0.48f)
-        hud.showMessage("Courant retabli ! Des ecrans s'allument au fond.")
-    }
-
-    private fun onDoorUsed() {
-        if (base.powered) keypad.open() else hud.showMessage("Le sas est hors tension.")
-    }
-
-    private fun onAirlockCodeOk() {
-        base.airlock.open()
-        base.tank.unlock()
-        hud.showMessage("Code accepte. Le sas s'ouvre !")
-    }
-
-    private fun onTankFilled() {
-        base.tank.setFilled()
-        base.tank.panel.onUse = null
-        base.tank.panel.message = "Le reservoir est plein. La jauge est verte."
-        hud.showMessage("Reservoir plein ! Direction la constellation.")
-    }
-
-    private fun onNavUsed() {
-        if (tankPuzzle.solved) navPuzzle.open()
-        else hud.showMessage("La console n'a plus de pression : le reservoir est vide.")
-    }
-
-    private fun onNavSolved() {
-        base.nav.setSolved()
-        base.nav.terminal.onUse = null
-        base.nav.terminal.message = "Trajectoire calculee. La fusee peut decoller."
-        hud.showMessage("Trajectoire calculee ! Reste le decollage.")
+    /** Le levier est tiré : on quitte la base et on passe à la scène du décollage. */
+    private fun startLaunch() {
+        launch = LaunchScene()
+        Gdx.input.inputProcessor = null
     }
 
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
-        val busy = power.isOpen || keypad.isOpen || tankPuzzle.isOpen || navPuzzle.isOpen
+        val scene = launch
+        if (scene != null) {
+            renderLaunch(scene, delta)
+            return
+        }
+        val busy = flow.busy
         val moveX = if (busy) 0f else hud.moveX
         val moveY = if (busy) 0f else hud.moveY
         player.update(delta, moveX, moveY)
@@ -133,9 +97,24 @@ class SpaceGame : ApplicationAdapter() {
         hud.render(delta)
     }
 
+    private fun renderLaunch(scene: LaunchScene, delta: Float) {
+        if (ended) {
+            ending.render(delta)
+            return
+        }
+        scene.update(delta)
+        scene.render(batch)
+        if (scene.finished) {
+            ended = true
+            ending.show()
+        }
+    }
+
     override fun resize(width: Int, height: Int) {
         player.resize(width, height)
         hud.resize(width, height)
+        ending.resize(width, height)
+        launch?.resize(width, height)
     }
 
     override fun dispose() {
@@ -143,6 +122,8 @@ class SpaceGame : ApplicationAdapter() {
         base.dispose()
         hands.dispose()
         hud.dispose()
+        launch?.dispose()
+        ending.dispose()
         kit.dispose()
     }
 }
