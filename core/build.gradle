@@ -1,0 +1,5 @@
+plugins { id 'org.jetbrains.kotlin.jvm' }
+dependencies { api "com.badlogicgames.gdx:gdx:$gdxVersion" }
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    kotlinOptions.jvmTarget = '1.8'
+}
