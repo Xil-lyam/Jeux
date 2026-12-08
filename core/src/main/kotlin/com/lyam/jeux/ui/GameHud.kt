@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.scenes.scene2d.InputEvent
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.Touchable
@@ -27,8 +28,8 @@ class GameHud {
     private val reticleTexture = createReticle()
     private val font = BitmapFont().also { it.data.setScale(1.2f) }
     private val touchpad: Touchpad
-    private val reticle = Image(reticleTexture)
-    private val actButton = Image(TextureRegionDrawable(buttonTexture))
+    private val reticle = Image(TextureRegion(reticleTexture))
+    private val actButton = Image(TextureRegionDrawable(TextureRegion(buttonTexture)))
     private val mission = makeLabel("MISSION : REPARER LA BASE", Color.CYAN)
     private val prompt = makeLabel("", Color.WHITE)
     private val message = makeLabel("", Color.YELLOW)
@@ -40,8 +41,8 @@ class GameHud {
 
     init {
         val style = Touchpad.TouchpadStyle()
-        style.background = TextureRegionDrawable(padTexture)
-        style.knob = TextureRegionDrawable(knobTexture)
+        style.background = TextureRegionDrawable(TextureRegion(padTexture))
+        style.knob = TextureRegionDrawable(TextureRegion(knobTexture))
         touchpad = Touchpad(10f, style)
         reticle.touchable = Touchable.disabled
         prompt.setAlignment(Align.center)
