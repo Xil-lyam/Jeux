@@ -10,11 +10,13 @@ import com.badlogic.gdx.graphics.g3d.ModelBatch
 import com.badlogic.gdx.graphics.g3d.attributes.ColorAttribute
 import com.badlogic.gdx.graphics.g3d.environment.DirectionalLight
 import com.badlogic.gdx.math.Vector3
+import com.lyam.jeux.audio.SoundBank
 import com.lyam.jeux.player.AstronautHands
 import com.lyam.jeux.player.FirstPersonPlayer
 import com.lyam.jeux.player.InteractionSystem
 import com.lyam.jeux.ui.EndScreen
 import com.lyam.jeux.ui.GameHud
+import com.lyam.jeux.ui.HintButton
 import com.lyam.jeux.ui.PanelKit
 import com.lyam.jeux.world.LaunchScene
 import com.lyam.jeux.world.PlanetBase
@@ -30,6 +32,9 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var kit: PanelKit
     private lateinit var flow: GameFlow
     private lateinit var ending: EndScreen
+    private lateinit var sounds: SoundBank
+    private lateinit var hintButton: HintButton
+    private var lastProgress = 0
     private var launch: LaunchScene? = null
     private var ended = false
 
@@ -47,7 +52,11 @@ class SpaceGame : ApplicationAdapter() {
         interaction = InteractionSystem(base.interactives)
         kit = PanelKit()
         ending = EndScreen(kit)
-        flow = GameFlow(base, hud, kit, { level -> setAmbient(level) }, { startLaunch() })
+        sounds = SoundBank()
+        flow = GameFlow(base, hud, kit, sounds, SaveGame(), { level -> setAmbient(level) }, { startLaunch() })
+        flow.restore()
+        lastProgress = flow.progress
+        hintButton = HintButton(hud.stage, kit) { hud.showMessage(flow.hint) }
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
     }
@@ -59,6 +68,7 @@ class SpaceGame : ApplicationAdapter() {
     /** Le levier est tiré : on quitte la base et on passe à la scène du décollage. */
     private fun startLaunch() {
         launch = LaunchScene()
+        sounds.play(SoundBank.Fx.LAUNCH, 0.8f)
         Gdx.input.inputProcessor = null
     }
 
@@ -70,6 +80,11 @@ class SpaceGame : ApplicationAdapter() {
             return
         }
         val busy = flow.busy
+        if (flow.progress != lastProgress) {
+            lastProgress = flow.progress
+            hintButton.reset()
+        }
+        hintButton.update(delta, busy)
         val moveX = if (busy) 0f else hud.moveX
         val moveY = if (busy) 0f else hud.moveY
         player.update(delta, moveX, moveY)
@@ -81,6 +96,7 @@ class SpaceGame : ApplicationAdapter() {
         hud.setPrompt(if (target != null) "Agir : " + target.label else "")
         val act = hud.consumeAct()
         if (act && target != null) {
+            sounds.play(SoundBank.Fx.CLICK, 0.4f)
             hands.reach(interaction.hitPoint)
             val use = target.onUse
             if (use != null) use() else hud.showMessage(target.message)
@@ -113,6 +129,7 @@ class SpaceGame : ApplicationAdapter() {
     override fun resize(width: Int, height: Int) {
         player.resize(width, height)
         hud.resize(width, height)
+        hintButton.layout()
         ending.resize(width, height)
         launch?.resize(width, height)
     }
@@ -124,6 +141,7 @@ class SpaceGame : ApplicationAdapter() {
         hud.dispose()
         launch?.dispose()
         ending.dispose()
+        sounds.dispose()
         kit.dispose()
     }
 }

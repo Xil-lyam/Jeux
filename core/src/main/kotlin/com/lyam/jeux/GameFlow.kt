@@ -1,6 +1,8 @@
 package com.lyam.jeux
 
+import com.lyam.jeux.audio.SoundBank
 import com.lyam.jeux.puzzles.AirlockCode
+import com.lyam.jeux.puzzles.Hints
 import com.lyam.jeux.puzzles.KeypadPuzzle
 import com.lyam.jeux.puzzles.NavPuzzle
 import com.lyam.jeux.puzzles.PowerPuzzle
@@ -16,6 +18,8 @@ class GameFlow(
     private val base: PlanetBase,
     private val hud: GameHud,
     kit: PanelKit,
+    private val sounds: SoundBank,
+    private val save: SaveGame,
     private val setAmbient: (Float) -> Unit,
     private val onLaunch: () -> Unit
 ) {
@@ -25,6 +29,13 @@ class GameFlow(
     private val nav = NavPuzzle(hud.stage, kit) { onNavSolved() }
     private val switches = SwitchPuzzle(hud.stage, kit) { onSwitchesDone() }
     private val puzzles: List<Puzzle> = listOf(power, keypad, tank, nav, switches)
+
+    /** Nombre d'énigmes résolues (0 à 5) : sert aux indices et à la sauvegarde. */
+    var progress = 0
+        private set
+    private var restoring = false
+
+    val hint: String get() = Hints.forStage(progress)
 
     /** Vrai quand un panneau d'énigme est ouvert (le joueur ne doit pas bouger). */
     val busy: Boolean get() = puzzles.any { it.isOpen }
@@ -38,7 +49,29 @@ class GameFlow(
         base.launch.lever.onUse = { onLeverUsed() }
     }
 
+    private fun advance(step: Int) {
+        progress = step
+        if (restoring) return
+        save.store(step)
+        sounds.play(SoundBank.Fx.OK)
+    }
+
+    /** Rejoue en silence les énigmes déjà résolues d'après la sauvegarde. */
+    fun restore() {
+        val saved = save.load()
+        if (saved <= 0) return
+        restoring = true
+        val steps: List<() -> Unit> = listOf(
+            { onPowerRestored() }, { onAirlockCodeOk() }, { onTankFilled() },
+            { onNavSolved() }, { onSwitchesDone() }
+        )
+        for (i in 0 until minOf(saved, steps.size)) steps[i]()
+        restoring = false
+        hud.showMessage("Partie reprise.")
+    }
+
     private fun onPowerRestored() {
+        advance(1)
         base.setPower(true)
         base.console.message = "La console s'allume. Courant retabli ! Reste a ouvrir le sas."
         base.cabinet.onUse = null
@@ -52,12 +85,15 @@ class GameFlow(
     }
 
     private fun onAirlockCodeOk() {
+        advance(2)
+        if (!restoring) sounds.play(SoundBank.Fx.DOOR)
         base.airlock.open()
         base.tank.unlock()
         hud.showMessage("Code accepte. Le sas s'ouvre !")
     }
 
     private fun onTankFilled() {
+        advance(3)
         base.tank.setFilled()
         base.tank.panel.onUse = null
         base.tank.panel.message = "Le reservoir est plein. La jauge est verte."
@@ -65,11 +101,12 @@ class GameFlow(
     }
 
     private fun onNavUsed() {
-        if (tank.solved) nav.open()
+        if (progress >= 3) nav.open()
         else hud.showMessage("La console n'a plus de pression : le reservoir est vide.")
     }
 
     private fun onNavSolved() {
+        advance(4)
         base.nav.setSolved()
         base.nav.terminal.onUse = null
         base.nav.terminal.message = "Trajectoire calculee. La fusee peut decoller."
@@ -77,11 +114,12 @@ class GameFlow(
     }
 
     private fun onPanelUsed() {
-        if (nav.solved) switches.open()
+        if (progress >= 4) switches.open()
         else hud.showMessage("Le pupitre est eteint : il manque la trajectoire.")
     }
 
     private fun onSwitchesDone() {
+        advance(5)
         base.launch.setLeverReady()
         base.launch.panel.onUse = null
         base.launch.panel.message = "Sequence validee. Le levier est libere."
@@ -89,7 +127,7 @@ class GameFlow(
     }
 
     private fun onLeverUsed() {
-        if (!switches.solved) {
+        if (progress < 5) {
             hud.showMessage("Le levier est bloque : la sequence n'est pas validee.")
             return
         }
