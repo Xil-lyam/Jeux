@@ -27,7 +27,7 @@ class Skins {
     init {
         wall = load("01_wall_white_panel", 2.5f, 2.5f) ?: paintWall()
         floor = load("07_dark_hex_floor", 2f, 2f) ?: paintFloor()
-        ceiling = load("21_ceiling_light", 2f, 2f) ?: paintCeiling()
+        ceiling = load("21_ceiling_light", 2f, 2f, true) ?: paintCeiling()
         crate = load("25_supply_crates", 1f, 1f) ?: paintCrate()
         tech = load("13_holographic_console", 1f, 1f, true) ?: paintTech()
         window = load("19_space_window", 1f, 1f, true) ?: Surface(tex(stars()), tex(stars()), 1f, 1f)
