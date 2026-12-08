@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g3d.environment.DirectionalLight
 import com.badlogic.gdx.math.Vector3
 import com.lyam.jeux.player.AstronautHands
 import com.lyam.jeux.player.FirstPersonPlayer
+import com.lyam.jeux.player.InteractionSystem
 import com.lyam.jeux.ui.GameHud
 import com.lyam.jeux.world.PlanetBase
 
@@ -22,6 +23,7 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var player: FirstPersonPlayer
     private lateinit var hands: AstronautHands
     private lateinit var hud: GameHud
+    private lateinit var interaction: InteractionSystem
 
     override fun create() {
         batch = ModelBatch()
@@ -34,19 +36,30 @@ class SpaceGame : ApplicationAdapter() {
         player = FirstPersonPlayer(base.obstacles)
         hands = AstronautHands()
         hud = GameHud()
+        interaction = InteractionSystem(base.interactives)
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
-        Gdx.gl.glEnable(GL20.GL_DEPTH_TEST)
         Gdx.graphics.setForegroundFPS(60)
     }
 
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
         player.update(delta, hud.moveX, hud.moveY)
+        interaction.update(player.camera)
+
+        val target = interaction.target
+        hud.setAiming(target != null)
+        hud.setPrompt(if (target != null) "Agir : " + target.label else "")
+        if (hud.consumeAct()) {
+            hands.reach(if (target != null) interaction.hitPoint else null)
+            if (target != null) hud.showMessage(target.message)
+        }
+
+        Gdx.gl.glEnable(GL20.GL_DEPTH_TEST)
         Gdx.gl.glClearColor(0.015f, 0.025f, 0.055f, 1f)
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         base.render(batch, environment, player.camera)
-        hands.render(batch, player.camera, environment, player.walkPhase,
-            hud.moveX * hud.moveX + hud.moveY * hud.moveY > 0.01f)
+        val moving = hud.moveX * hud.moveX + hud.moveY * hud.moveY > 0.01f
+        hands.render(batch, player.camera, environment, player.walkPhase, moving, delta)
         hud.render(delta)
     }
 
