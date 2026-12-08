@@ -21,7 +21,11 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Compiler APK
-        run: gradle android:assembleDebug
+        run: |
+          gradle android:assembleDebug --console=plain > build.log 2>&1 && ok=0 || ok=1
+          echo "=== ERREURS ==="
+          grep -E "^e: |wrong:|requires|^> " build.log | head -40
+          exit $ok
       - name: Publier APK
         uses: actions/upload-artifact@v4
         with:
