@@ -42,7 +42,7 @@ class GameHud {
     init {
         val style = Touchpad.TouchpadStyle()
         style.background = TextureRegionDrawable(TextureRegion(padTexture))
-        style.knob = TextureRegionDrawable(TextureRegion(knobTexture))
+        style.knob = TextureRegionDrawable(TextureRegion(knobTexture)).also { it.minWidth = 56f; it.minHeight = 56f }
         touchpad = Touchpad(10f, style)
         reticle.touchable = Touchable.disabled
         prompt.setAlignment(Align.center)
