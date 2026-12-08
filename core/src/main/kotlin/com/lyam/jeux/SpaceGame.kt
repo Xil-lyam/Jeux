@@ -35,7 +35,7 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var ending: EndScreen
     private lateinit var sounds: SoundBank
     private lateinit var hintButton: HintButton
-    private lateinit var astro: AstronautFigure
+    private val astros = mutableListOf<AstronautFigure>()
     private var lastProgress = 0
     private var launch: LaunchScene? = null
     private var ended = false
@@ -65,7 +65,7 @@ class SpaceGame : ApplicationAdapter() {
         hintButton = HintButton(hud.stage, kit) { hud.showMessage(flow.hint) }
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
-        astro = AstronautFigure(2f, 0f)
+        astros.add(AstronautFigure(2f, 0f)); astros.add(AstronautFigure(10.2f, 3f)); astros.add(AstronautFigure(-4.5f, -5.5f))
     }
 
     private fun setAmbient(level: Float) {
@@ -115,7 +115,7 @@ class SpaceGame : ApplicationAdapter() {
         Gdx.gl.glClearColor(0.015f, 0.025f, 0.055f, 1f)
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         base.render(batch, environment, player.camera)
-        astro.faceCamera(player.camera); astro.update(delta); astro.render(batch, environment)
+        for (a in astros) { a.faceCamera(player.camera); a.update(delta); a.render(batch, environment) }
         val moving = moveX * moveX + moveY * moveY > 0.01f
         hands.render(batch, player.camera, environment, player.walkPhase, moving, delta)
         hud.render(delta)
@@ -145,7 +145,7 @@ class SpaceGame : ApplicationAdapter() {
     override fun dispose() {
         batch.dispose()
         base.dispose()
-        astro.dispose()
+        for (a in astros) a.dispose()
         hands.dispose()
         hud.dispose()
         launch?.dispose()
