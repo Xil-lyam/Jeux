@@ -35,6 +35,20 @@ class Skins {
 
     private fun pix(w: Int, h: Int) = Pixmap(w, h, Pixmap.Format.RGBA8888)
 
+    /** Charge assets/textures/<name>.png (mise en 512x512) ; null si absent : on garde alors le dessin du code. */
+    private fun load(name: String, w: Float, h: Float, glow: Boolean = false): Surface? {
+        return try {
+            val src = Pixmap(com.badlogic.gdx.Gdx.files.internal("textures/$name.png"))
+            val p = pix(512, 512)
+            p.drawPixmap(src, 0, 0, src.width, src.height, 0, 0, 512, 512)
+            src.dispose()
+            val t = tex(p)
+            Surface(t, if (glow) t else null, w, h)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun tex(p: Pixmap): Texture {
         val t = Texture(p, true)
         t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear)
