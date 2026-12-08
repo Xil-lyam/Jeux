@@ -14,6 +14,7 @@ class PlanetBase {
     val interactives = builder.interactives
     val airlock: Airlock
     val tank: TankRoom
+    val nav: NavRoom
     val console: InteractiveObject
     val cabinet: InteractiveObject
     private val clues: ClueWall
@@ -32,6 +33,7 @@ class PlanetBase {
         builder.addBox(-8f, 2f, 0f, 0.4f, 4f, 16f, wall, true)
         airlock = Airlock(builder)
         tank = TankRoom(builder)
+        nav = NavRoom(builder)
         console = builder.addObject(0f, 0.65f, -3f, 2.4f, 1.3f, 0.8f,
             Color(0.12f, 0.42f, 0.55f, 1f),
             "Console", "L'ecran est noir : la base n'a plus de courant.")

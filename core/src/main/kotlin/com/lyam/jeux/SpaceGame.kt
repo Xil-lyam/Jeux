@@ -15,6 +15,7 @@ import com.lyam.jeux.player.FirstPersonPlayer
 import com.lyam.jeux.player.InteractionSystem
 import com.lyam.jeux.puzzles.AirlockCode
 import com.lyam.jeux.puzzles.KeypadPuzzle
+import com.lyam.jeux.puzzles.NavPuzzle
 import com.lyam.jeux.puzzles.PowerPuzzle
 import com.lyam.jeux.puzzles.TankPuzzle
 import com.lyam.jeux.ui.GameHud
@@ -33,6 +34,7 @@ class SpaceGame : ApplicationAdapter() {
     private lateinit var power: PowerPuzzle
     private lateinit var keypad: KeypadPuzzle
     private lateinit var tankPuzzle: TankPuzzle
+    private lateinit var navPuzzle: NavPuzzle
 
     override fun create() {
         batch = ModelBatch()
@@ -52,6 +54,8 @@ class SpaceGame : ApplicationAdapter() {
         tankPuzzle = TankPuzzle(hud.stage, kit) { onTankFilled() }
         base.cabinet.onUse = { power.open() }
         base.tank.panel.onUse = { tankPuzzle.open() }
+        navPuzzle = NavPuzzle(hud.stage, kit) { onNavSolved() }
+        base.nav.terminal.onUse = { onNavUsed() }
         base.airlock.door.onUse = { onDoorUsed() }
         Gdx.input.inputProcessor = InputMultiplexer(hud.stage, player.lookInput)
         Gdx.graphics.setForegroundFPS(60)
@@ -87,9 +91,21 @@ class SpaceGame : ApplicationAdapter() {
         hud.showMessage("Reservoir plein ! Direction la constellation.")
     }
 
+    private fun onNavUsed() {
+        if (tankPuzzle.solved) navPuzzle.open()
+        else hud.showMessage("La console n'a plus de pression : le reservoir est vide.")
+    }
+
+    private fun onNavSolved() {
+        base.nav.setSolved()
+        base.nav.terminal.onUse = null
+        base.nav.terminal.message = "Trajectoire calculee. La fusee peut decoller."
+        hud.showMessage("Trajectoire calculee ! Reste le decollage.")
+    }
+
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
-        val busy = power.isOpen || keypad.isOpen || tankPuzzle.isOpen
+        val busy = power.isOpen || keypad.isOpen || tankPuzzle.isOpen || navPuzzle.isOpen
         val moveX = if (busy) 0f else hud.moveX
         val moveY = if (busy) 0f else hud.moveY
         player.update(delta, moveX, moveY)
