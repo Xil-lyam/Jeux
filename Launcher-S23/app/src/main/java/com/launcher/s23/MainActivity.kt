@@ -382,14 +382,15 @@ class MainActivity : Activity() {
 
     private fun iconFor(item: AppItem): Drawable {
         val key = item.pkg + "/" + item.cls
-        var base = iconCache[key]
-        if (base == null) {
-            base = try {
+        val cached = iconCache[key]
+        val base: Drawable = cached ?: run {
+            val d: Drawable = try {
                 squareIcon(item.ri.loadIcon(packageManager))
             } catch (e: Exception) {
                 packageManager.defaultActivityIcon!!
             }
-            iconCache[key] = base
+            iconCache[key] = d
+            d
         }
         return base.constantState?.newDrawable(resources) ?: base
     }
