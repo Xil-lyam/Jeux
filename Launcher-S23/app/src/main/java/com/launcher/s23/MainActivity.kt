@@ -387,7 +387,7 @@ class MainActivity : Activity() {
             base = try {
                 squareIcon(item.ri.loadIcon(packageManager))
             } catch (e: Exception) {
-                packageManager.defaultActivityIcon
+                packageManager.defaultActivityIcon!!
             }
             iconCache[key] = base
         }
